@@ -7,6 +7,47 @@ SE(3) diffusion by Riemannian flow matching. The fragment state space, the
 EquiformerV2 backbone, the data pipeline and the evaluation protocol are kept
 fixe, only the generative mechanism changes.
 
+## Quick start
+
+### 1. Download a checkpoint
+
+Choose a model from the [SigmaFlow Weights release](https://github.com/jmuelleo/SigmaFlow/releases/tag/SigmaFlow_Weights). These are the saved endpoints used in the 72-hour dissertation comparisons.
+
+| Model | Checkpoint | Saved epoch | Code directory |
+| --- | --- | ---: | --- |
+| SigmaFlow-NE | [Download NE (231 MiB)](https://github.com/jmuelleo/SigmaFlow/releases/download/SigmaFlow_Weights/SigmaFlow-NE-72h.ckpt) | 232 | `SigmaFlow_Minimal/` |
+| SigmaFlow-TR | [Download TR (260 MiB)](https://github.com/jmuelleo/SigmaFlow/releases/download/SigmaFlow_Weights/SigmaFlow-TR-72h.ckpt) | 222 | `SigmaFlow_FM_Specific/EXP-110_two_head_vector_field/` |
+
+### 2. Set up SigmaFlow
+
+Run these commands in Bash on Linux or WSL with Python 3.11. The example uses SigmaFlow-NE. For SigmaFlow-TR, use its code directory and checkpoint from the table.
+
+```bash
+git clone --branch SigmaFlow_Weights https://github.com/jmuelleo/SigmaFlow.git
+cd SigmaFlow/SigmaFlow_Minimal
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy torch pytorch-lightning torch-geometric e3nn \
+  rdkit biopython tqdm matplotlib scipy esm hydra-core posebusters spyrmsd networkx
+```
+
+### 3. Dock one ligand
+
+Replace the four example paths with your checkpoint, receptor PDB, ligand SDF, and a reference ligand SDF. The reference ligand locates the binding pocket and must be in the same coordinate frame as the receptor. For redocking, you can use the bound ligand SDF for both ligand inputs.
+
+```bash
+PYTHONPATH=src python scripts/sample.py \
+  ckpt=/path/to/SigmaFlow-NE-72h.ckpt \
+  inference.protein_pdb=/path/to/receptor.pdb \
+  inference.ligand_sdf=/path/to/ligand.sdf \
+  inference.reference_sdf=/path/to/reference_ligand.sdf \
+  hardware.accelerator=cpu hardware.devices=1 \
+  data.num_workers=0 output_dir=./docking-output \
+  postprocessing.scoring=null postprocessing.bust_config=null
+```
+
+Find the docked poses as `.sdf` files under `docking-output/results/`. This example runs on CPU with GNINA scoring and PoseBusters checks disabled.
+
 ## The three models
 
 | Directory | Name in the dissertation | Generative mechanism |
@@ -71,8 +112,8 @@ drift apart.
 
 ## What is not in this repository
 
-Model checkpoints, generated poses and per-pose evaluation tables are not
-committed. They are large and regenerable from the scripts here.
+The pretrained checkpoints are available from the [SigmaFlow Weights release](https://github.com/jmuelleo/SigmaFlow/releases/tag/SigmaFlow_Weights).
+The scripts here can regenerate the generated poses and per-pose evaluation tables.
 `ergebnisse_72h_je_komplex.csv`, the per-complex table behind the paired
 bootstrap tests, is also omitted for size; `ergebnisse_72h.py` writes it
 alongside the aggregate file.
