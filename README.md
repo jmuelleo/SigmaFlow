@@ -2,6 +2,8 @@
 
 Code for the MSc dissertation *SigmaFlow: Riemannian Flow Matching for Generative Protein-Ligand Docking*.
 
+[Read the MSc thesis (PDF)](SigmaFlow_MSc_Thesis.pdf)
+
 SigmaFlow is a minimally invasive replacement of SigmaDock's score-based
 SE(3) diffusion by Riemannian flow matching. The fragment state space, the
 EquiformerV2 backbone, the data pipeline and the evaluation protocol are kept
